@@ -107,7 +107,7 @@ namespace FinanceWidget
                         {
                             foreach (var config in state.Widgets)
                             {
-                                var widget = new MainWindow(config.Ticker, config.Left, config.Top, config.Width, config.Height, config.KeepOnTop, config.UseBetaSite);
+                                var widget = new MainWindow(config.Ticker, config.Left, config.Top, config.Width, config.Height, config.KeepOnTop);
                                 widget.Show();
                             }
                             return;
@@ -141,8 +141,7 @@ namespace FinanceWidget
                         Top = mw.Top,
                         Width = mw.ActualWidth,
                         Height = mw.ActualHeight,
-                        KeepOnTop = mw.Topmost,
-                        UseBetaSite = mw.UseBetaSite
+                        KeepOnTop = mw.Topmost
                     });
                 }
             }

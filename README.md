@@ -26,9 +26,9 @@ Check out the latest features and fixes in our **[Release Notes](ReleaseNotes/la
 - **Aggressive Watchlist Stripping:** Automatically hides the Google Finance checkmark/plus watchlist buttons completely using recursive Shadow DOM traversal and coordinate bounds detection.
 - **Popular Ticker Lookup**: Browse and add top Stocks, Crypto, and ETFs from a curated lookup screen.
 - **Elegant Ticker Entry**: Clean, modern prompt for adding widgets with one-tap clickable suggestions.
-- **Advanced Beta UI Cleanup:** Refined logic to hide intrusive "Overview", "Financials", and AI Insights sections. Now includes auto-interaction simulation to dismiss persistent overlays on startup.
+- **Clean Finance UI Cleanup:** Refined logic to hide intrusive "Overview", "Financials", sidebars, and AI Insights sections on Google Finance. Includes auto-interaction simulation to dismiss persistent overlays on startup.
 - **Dynamic Scroll Correction**: Smart layout stabilization that prevents X-axis labels from being cut off during After Hours.
-- **Dynamic Backgrounds:** Widget backgrounds automatically sync with the site theme — using Google's signature Dark Mode (#131314) for Beta and clean White for Classic.
+- **Theme-Synced Backgrounds:** Widget backgrounds and drag handles automatically match Google Finance's active Dark Mode (`#131314`) or Light Mode (`#ffffff`) theme.
 - **Google Login Support:** Right-click any widget and choose **"Login to Google"** to sign into your Google account directly in the widget. Login persists across restarts.
 - **Check for Updates**: Easily check for newer versions and download them directly from GitHub via the context menu.
 - **In-App Release Notes**: Quick access to version-specific release notes from any widget or the tray icon.

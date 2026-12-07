@@ -23,7 +23,6 @@
             <Border.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="Add New Widget" Click="AddNewWidget_Click" />
-                    <MenuItem Header="Use Google Beta Site" x:Name="UseBetaSiteMenuItem" IsCheckable="True" Click="UseBetaSite_Click" />
                     <MenuItem Header="Keep on Top" x:Name="KeepOnTopMenuItem" IsCheckable="True" IsChecked="False" Click="KeepOnTop_Click" />
                     <Separator />
                     <MenuItem Header="Release Notes" Click="ReleaseNotes_Click" />
