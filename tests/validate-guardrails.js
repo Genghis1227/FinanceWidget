@@ -510,7 +510,7 @@ function runSelfTests(rootDir) {
     {
       name: 'Blocks version desynchronization across manifests',
       expectedTag: '[VERSION_SYNC]',
-      overrides: { files: { 'FinanceWidget.csproj': readLive('FinanceWidget.csproj').replace('<Version>1.0.0</Version>', '<Version>1.0.1</Version>') } },
+      overrides: { files: { 'FinanceWidget.csproj': readLive('FinanceWidget.csproj').replace(/<Version>\d+\.\d+\.\d+<\/Version>/, '<Version>99.99.99</Version>') } },
     },
     {
       name: 'Blocks missing referenced asset file',
