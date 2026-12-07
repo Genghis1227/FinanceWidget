@@ -28,8 +28,7 @@
                     <MenuItem Header="Release Notes" Click="ReleaseNotes_Click" />
                     <MenuItem Header="Check for Updates" Click="CheckForUpdates_Click" />
                     <Separator />
-                    <MenuItem Header="Login to Google" Click="LoginToGoogle_Click" />
-                    <MenuItem Header="Return to Finance" x:Name="ReturnToFinanceMenuItem" Click="ReturnToFinance_Click" Visibility="Collapsed" />
+                    <MenuItem Header="Sign in to Google" Click="LoginToGoogle_Click" />
                     <MenuItem Header="Refresh" Click="Refresh_Click" />
                     <Separator />
                     <MenuItem Header="Close Widget" Click="CloseWidget_Click" />

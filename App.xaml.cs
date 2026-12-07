@@ -21,6 +21,7 @@ namespace FinanceWidget
         private const string GitHubApiUrl = "https://api.github.com/repos/Genghis1227/FinanceWidget/releases/latest";
 
         private bool _isShuttingDown = false;
+        private GoogleLoginWindow? _activeLoginWindow;
         public static bool HasShownLoginPrompt = false;
         public bool HideTitleBars { get; set; } = false;
 
@@ -71,6 +72,9 @@ namespace FinanceWidget
             var checkUpdatesMenuItem = new MenuItem { Header = "Check for Updates" };
             checkUpdatesMenuItem.Click += async (s, args) => await CheckForUpdatesAsync(true);
 
+            var loginMenuItem = new MenuItem { Header = "Sign in to Google" };
+            loginMenuItem.Click += (s, args) => OpenGoogleLogin();
+
             var exitMenuItem = new MenuItem { Header = "Exit All" };
             exitMenuItem.Click += (s, args) => 
             {
@@ -84,6 +88,7 @@ namespace FinanceWidget
             contextMenu.Items.Add(hideTitleBarsMenuItem);
             contextMenu.Items.Add(releaseNotesMenuItem);
             contextMenu.Items.Add(checkUpdatesMenuItem);
+            contextMenu.Items.Add(loginMenuItem);
             contextMenu.Items.Add(new Separator());
             contextMenu.Items.Add(exitMenuItem);
 
@@ -220,6 +225,34 @@ namespace FinanceWidget
                 {
                     mw.RefreshWidget();
                 }
+            }
+        }
+
+        public void OpenGoogleLogin()
+        {
+            if (_activeLoginWindow != null)
+            {
+                if (_activeLoginWindow.WindowState == WindowState.Minimized)
+                {
+                    _activeLoginWindow.WindowState = WindowState.Normal;
+                }
+                _activeLoginWindow.Activate();
+                _activeLoginWindow.Focus();
+                return;
+            }
+
+            var loginWindow = new GoogleLoginWindow();
+            _activeLoginWindow = loginWindow;
+            try
+            {
+                if (loginWindow.ShowDialog() == true && loginWindow.LoginSucceeded)
+                {
+                    RefreshAllWidgets();
+                }
+            }
+            finally
+            {
+                _activeLoginWindow = null;
             }
         }
 

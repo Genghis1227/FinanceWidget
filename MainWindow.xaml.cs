@@ -212,17 +212,12 @@ namespace FinanceWidget
             {
                 string currentUrl = Browser.CoreWebView2.Source ?? string.Empty;
 
-                // If navigated away from Finance (e.g. to Google login page),
-                // show the page as-is so the user can interact with it normally.
+                // If navigated away from Finance, show the page as-is so the user can interact with it normally.
                 if (!currentUrl.Contains("google.com/finance"))
                 {
-                    ReturnToFinanceMenuItem.Visibility = Visibility.Visible;
                     BrowserContainer.Opacity = 1;
                     return;
                 }
-
-                // Back on Finance — hide the Return to Finance menu item
-                ReturnToFinanceMenuItem.Visibility = Visibility.Collapsed;
 
                 // Detect Google Finance's active theme before making page containers transparent
                 await SyncThemeWithPageAsync();
@@ -323,14 +318,7 @@ namespace FinanceWidget
 
         private void LoginToGoogle_Click(object sender, RoutedEventArgs e)
         {
-            // Navigate to Google login; the continue= param redirects back to Finance after login
-            string returnUrl = Uri.EscapeDataString($"{FinanceQuoteBaseUrl}/{CurrentTicker}");
-            Browser.CoreWebView2?.Navigate($"https://accounts.google.com/ServiceLogin?continue={returnUrl}");
-        }
-
-        private void ReturnToFinance_Click(object sender, RoutedEventArgs e)
-        {
-            LoadTicker(CurrentTicker);
+            ((App)Application.Current).OpenGoogleLogin();
         }
 
         private void DismissLoginSuggestion_Click(object sender, RoutedEventArgs e)
