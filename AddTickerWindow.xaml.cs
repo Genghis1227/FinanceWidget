@@ -65,11 +65,19 @@ namespace FinanceWidget
 
         private void Submit()
         {
-            Ticker = TickerInput.Text.Trim().ToUpper();
-            if (!string.IsNullOrEmpty(Ticker))
+            if (App.TrySanitizeTicker(TickerInput.Text, out string sanitized))
             {
+                Ticker = sanitized;
                 DialogResult = true;
                 Close();
+            }
+            else if (!string.IsNullOrWhiteSpace(TickerInput.Text))
+            {
+                MessageBox.Show(
+                    "Please enter a valid ticker symbol (letters, numbers, '.', '-', ':', '^', or '=' — e.g., AAPL:NASDAQ or BTC-USD).",
+                    "Invalid Ticker Symbol",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
     }
