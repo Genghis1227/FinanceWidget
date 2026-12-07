@@ -1,11 +1,13 @@
 using Hardcodet.Wpf.TaskbarNotification;
+using Microsoft.Web.WebView2.Core;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
-using System.Drawing;
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,10 +17,48 @@ namespace FinanceWidget
     public partial class App : Application
     {
         public static string Version => Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
+        private static readonly Regex ValidTickerRegex = new(@"^[A-Z0-9.\-:^=]{1,32}$", RegexOptions.Compiled);
+        private static readonly HashSet<string> AllowedExternalHosts = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "github.com",
+            "trinhism.com"
+        };
+        private static readonly HttpClient SharedHttpClient = CreateHttpClient();
+        private static readonly string WebView2UserDataFolder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "FinanceWidget",
+            "WebView2");
+
         private TaskbarIcon? _taskbarIcon;
+        private Task<CoreWebView2Environment>? _webViewEnvironmentTask;
         private string _settingsFilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FinanceWidget", "appsettings.json");
         private const string GitHubRepoUrl = "https://github.com/Genghis1227/FinanceWidget";
         private const string GitHubApiUrl = "https://api.github.com/repos/Genghis1227/FinanceWidget/releases/latest";
+
+        private static HttpClient CreateHttpClient()
+        {
+            var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("FinanceWidget-Updater");
+            return client;
+        }
+
+        public static bool TrySanitizeTicker(string? rawTicker, out string sanitized)
+        {
+            sanitized = (rawTicker ?? string.Empty).Trim().ToUpperInvariant();
+            return !string.IsNullOrEmpty(sanitized) &&
+                   !sanitized.Contains("..", StringComparison.Ordinal) &&
+                   ValidTickerRegex.IsMatch(sanitized);
+        }
+
+        public Task<CoreWebView2Environment> GetWebViewEnvironmentAsync()
+        {
+            if (_webViewEnvironmentTask == null || _webViewEnvironmentTask.IsFaulted || _webViewEnvironmentTask.IsCanceled)
+            {
+                Directory.CreateDirectory(WebView2UserDataFolder);
+                _webViewEnvironmentTask = CoreWebView2Environment.CreateAsync(null, WebView2UserDataFolder);
+            }
+            return _webViewEnvironmentTask;
+        }
 
         private bool _isShuttingDown = false;
         private GoogleLoginWindow? _activeLoginWindow;
@@ -110,12 +150,15 @@ namespace FinanceWidget
 
                         if (state.Widgets != null && state.Widgets.Count > 0)
                         {
+                            bool openedAny = false;
                             foreach (var config in state.Widgets)
                             {
-                                var widget = new MainWindow(config.Ticker, config.Left, config.Top, config.Width, config.Height, config.KeepOnTop);
+                                if (!TrySanitizeTicker(config.Ticker, out string ticker)) continue;
+                                var widget = new MainWindow(ticker, config.Left, config.Top, config.Width, config.Height, config.KeepOnTop);
                                 widget.Show();
+                                openedAny = true;
                             }
-                            return;
+                            if (openedAny) return;
                         }
                     }
                 }
@@ -155,7 +198,9 @@ namespace FinanceWidget
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(_settingsFilePath)!);
                 string json = JsonSerializer.Serialize(state, new JsonSerializerOptions { WriteIndented = true });
-                File.WriteAllText(_settingsFilePath, json);
+                string tempPath = $"{_settingsFilePath}.tmp";
+                File.WriteAllText(tempPath, json);
+                File.Move(tempPath, _settingsFilePath, overwrite: true);
             }
             catch
             {
@@ -165,9 +210,9 @@ namespace FinanceWidget
 
         public void SpawnNewWidgetFromTicker(string ticker)
         {
-            if (!string.IsNullOrEmpty(ticker))
+            if (TrySanitizeTicker(ticker, out string sanitized))
             {
-                var widget = new MainWindow(ticker);
+                var widget = new MainWindow(sanitized);
                 widget.Show();
             }
         }
@@ -181,8 +226,7 @@ namespace FinanceWidget
             
             if (prompt.ShowDialog() == true)
             {
-                string ticker = prompt.Ticker;
-                if (!string.IsNullOrEmpty(ticker))
+                if (TrySanitizeTicker(prompt.Ticker, out string ticker))
                 {
                     var widget = new MainWindow(ticker);
                     widget.Show();
@@ -271,10 +315,8 @@ namespace FinanceWidget
         {
             try
             {
-                using var client = new HttpClient();
-                client.DefaultRequestHeaders.Add("User-Agent", "FinanceWidget-Updater");
-                var response = await client.GetStringAsync(GitHubApiUrl);
-                var doc = JsonDocument.Parse(response);
+                var response = await SharedHttpClient.GetStringAsync(GitHubApiUrl);
+                using var doc = JsonDocument.Parse(response);
                 var latestVersionTag = doc.RootElement.GetProperty("tag_name").GetString()?.Replace("v", "") ?? "";
 
                 if (IsNewerVersion(latestVersionTag, Version))
@@ -319,11 +361,19 @@ namespace FinanceWidget
 
         public void OpenUrl(string url)
         {
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                uri.Scheme != Uri.UriSchemeHttps ||
+                !AllowedExternalHosts.Contains(uri.Host))
+            {
+                MessageBox.Show("Blocked opening an unapproved link.", "Security Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             try
             {
                 Process.Start(new ProcessStartInfo
                 {
-                    FileName = url,
+                    FileName = uri.AbsoluteUri,
                     UseShellExecute = true
                 });
             }
