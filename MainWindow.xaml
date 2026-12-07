@@ -23,14 +23,12 @@
             <Border.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="Add New Widget" Click="AddNewWidget_Click" />
-                    <MenuItem Header="Use Google Beta Site" x:Name="UseBetaSiteMenuItem" IsCheckable="True" Click="UseBetaSite_Click" />
                     <MenuItem Header="Keep on Top" x:Name="KeepOnTopMenuItem" IsCheckable="True" IsChecked="False" Click="KeepOnTop_Click" />
                     <Separator />
                     <MenuItem Header="Release Notes" Click="ReleaseNotes_Click" />
                     <MenuItem Header="Check for Updates" Click="CheckForUpdates_Click" />
                     <Separator />
-                    <MenuItem Header="Login to Google" Click="LoginToGoogle_Click" />
-                    <MenuItem Header="Return to Finance" x:Name="ReturnToFinanceMenuItem" Click="ReturnToFinance_Click" Visibility="Collapsed" />
+                    <MenuItem Header="Sign in to Google" Click="LoginToGoogle_Click" />
                     <MenuItem Header="Refresh" Click="Refresh_Click" />
                     <Separator />
                     <MenuItem Header="Close Widget" Click="CloseWidget_Click" />

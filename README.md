@@ -2,7 +2,7 @@
   <img src="icon.png" alt="Finance Widget Icon" width="120"/>
 </p>
 
-<h1 align="center">Finance Widget (v1.0.0)</h1>
+<h1 align="center">Finance Widget (v1.1.0)</h1>
 
 <p align="center">
   A lightweight, modern desktop application for Windows that displays clean, borderless stock and ETF charts powered by Google Finance.
@@ -26,10 +26,10 @@ Check out the latest features and fixes in our **[Release Notes](ReleaseNotes/la
 - **Aggressive Watchlist Stripping:** Automatically hides the Google Finance checkmark/plus watchlist buttons completely using recursive Shadow DOM traversal and coordinate bounds detection.
 - **Popular Ticker Lookup**: Browse and add top Stocks, Crypto, and ETFs from a curated lookup screen.
 - **Elegant Ticker Entry**: Clean, modern prompt for adding widgets with one-tap clickable suggestions.
-- **Advanced Beta UI Cleanup:** Refined logic to hide intrusive "Overview", "Financials", and AI Insights sections. Now includes auto-interaction simulation to dismiss persistent overlays on startup.
+- **Clean Finance UI Cleanup:** Refined logic to hide intrusive "Overview", "Financials", sidebars, and AI Insights sections on Google Finance. Includes auto-interaction simulation to dismiss persistent overlays on startup.
 - **Dynamic Scroll Correction**: Smart layout stabilization that prevents X-axis labels from being cut off during After Hours.
-- **Dynamic Backgrounds:** Widget backgrounds automatically sync with the site theme — using Google's signature Dark Mode (#131314) for Beta and clean White for Classic.
-- **Google Login Support:** Right-click any widget and choose **"Login to Google"** to sign into your Google account directly in the widget. Login persists across restarts.
+- **Theme-Synced Backgrounds:** Widget backgrounds and drag handles automatically match Google Finance's active Dark Mode (`#131314`) or Light Mode (`#ffffff`) theme.
+- **Dedicated Google Sign-In Window:** Right-click any widget or the system tray icon and choose **"Sign in to Google"** to authenticate in a clean, dedicated sign-in window without disrupting your open chart panels. The window closes automatically after sign-in and refreshes all active widgets.
 - **Check for Updates**: Easily check for newer versions and download them directly from GitHub via the context menu.
 - **In-App Release Notes**: Quick access to version-specific release notes from any widget or the tray icon.
 - **Resizable Widgets:** Freely resize any widget by dragging its edges or the bottom-right corner. The internal graph and layout automatically adjust to fit the new size.
@@ -93,7 +93,7 @@ To track a specific stock, index, ETF, or cryptocurrency, you must enter its sym
 ### Managing Widgets
 1. **Move & Organize:** Drag any widget by its top gray drag-handle to reposition it on your screen. Resize from the edges or bottom-right corner to change the widget's dimensions.
 2. **Keep on Top:** Right-click any widget and toggle **"Keep on Top"** to pin it above other windows.
-3. **Login to Google:** Right-click and select **"Login to Google"** to authenticate. After sign-in, Google redirects back to Finance automatically. Use **"Return to Finance"** if you need to navigate back manually.
+3. **Sign in to Google:** Right-click any widget or the system tray icon and select **"Sign in to Google"** to authenticate in a dedicated sign-in window. Once sign-in completes, the window closes automatically and all open widgets refresh with your session.
 4. **Exit:** Right-click the system tray icon and select **"Exit All"** to close everything.
 
 ## About & License
